@@ -330,6 +330,10 @@ const StudentDashboard = () => {
   const [uploading, setUploading] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [statusLoading, setStatusLoading] = useState(false)
+  const [selectedFeeMonth, setSelectedFeeMonth] = useState(() => {
+  const today = new Date()
+  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
+})
 
   useEffect(() => {
     if (user?.email) {
