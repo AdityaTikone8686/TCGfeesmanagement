@@ -524,6 +524,39 @@ const StudentDashboard = () => {
 
 const assignedFeePlan = activeSubscription?.plan
 
+// Monthly fee according to the assigned fee plan
+const monthlyFee = Number(assignedFeePlan?.amount || 0)
+
+// Selected month
+const selectedMonth = selectedFeeMonth
+
+// Calculate payments made during the selected month
+const totalPaid = payments
+  .filter(payment => {
+    const paymentDate = new Date(payment.createdAt)
+
+    const paymentMonth = payment.feeMonth ||
+      `${paymentDate.getFullYear()}-${String(
+        paymentDate.getMonth() + 1
+      ).padStart(2, '0')}`
+
+    return paymentMonth === selectedMonth
+  })
+  .reduce((total, payment) => {
+    return total + Number(payment.amount || 0)
+  }, 0)
+
+// Calculate remaining fees
+const remainingFees = Math.max(0, monthlyFee - totalPaid)
+
+// Payment status
+const feeStatus =
+  monthlyFee === 0 ? 'No Fee Plan' :
+  remainingFees === 0 ? 'Paid' :
+  totalPaid > 0 ? 'Partially Paid' : 'Unpaid'
+
+const assignedFeePlan = activeSubscription?.plan
+
 const selectedMonth = selectedFeeMonth
 
 const monthlyFee = Number(assignedFeePlan?.amount || 0)
