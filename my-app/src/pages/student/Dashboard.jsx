@@ -1175,7 +1175,7 @@ const feeStatus =
                               <span>
                                 {formatCurrency(subscription.payment.amount)} via {subscription.payment.method}
                               </span>
-                              <p className="tcgd-meta is-faint">{formatDate(subscription.payment.createdAt)}</p>
+                              <p className="tcgd-meta is-faint">{formatDate(subscription.payment.paymentDate || subscription.payment.createdAt)}</p>
                             </div>
                           )}
                         </div>
