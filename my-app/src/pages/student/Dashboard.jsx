@@ -1211,7 +1211,7 @@ const feeStatus =
                         <tbody>
                           {payments.map((payment, i) => (
                             <tr key={payment.id} style={{ '--i': i }}>
-                              <td>{formatDate(payment.createdAt)}</td>
+                              <td>{formatDate(payment.paymentDate || payment.createdAt)}</td>
                               <td className="strong">{formatCurrency(payment.amount)}</td>
                               <td className="cap">{payment.method || 'UPI'}</td>
                               <td>{payment.description || 'Payment'}</td>
