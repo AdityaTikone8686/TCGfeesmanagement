@@ -631,7 +631,7 @@ const StudentDashboard = () => {
               <div style={{ minWidth: 0 }}>
                 <h1>Welcome, {user.name}!</h1>
                 <p className="tcgd-hero-sub">Ready to level up your cricket journey? 🏏</p>
-                <span className="tcgd-tag"><Star size={15} /> Pimpri's Premier Cricket Academy</span>
+                <span className="tcgd-tag"><Star size={15} /> Thergoan's Premier Cricket Academy</span>
               </div>
             </div>
             <div className="tcgd-hero-right">
@@ -934,19 +934,8 @@ const StudentDashboard = () => {
                     <div className="tcgd-list" style={{ gap: 10 }}>
                       <div className="tcgd-kv">
                         <small>UPI ID</small>
-                        <strong className="mono">-NOT YET STARTED-</strong>
+                        <strong className="mono">tikonedeepmala@okhdfcbank</strong>
                       </div>
-
-                      <div className="tcgd-kv">
-                        <small>Account Number</small>
-                        <strong className="mono">-NOT YET STARTED-</strong>
-                      </div>
-
-                      <div className="tcgd-kv">
-                        <small>IFSC Code</small>
-                        <strong className="mono">-NOT YET STARTED-</strong>
-                      </div>
-
                       <div className="tcgd-kv">
                         <small>Account Holder</small>
                         <strong>Deepmala Avinash Tikone</strong>
