@@ -15,6 +15,11 @@ const paymentSchema = new mongoose.Schema({
     enum: ['cash', 'online', 'upi'],
     default: 'cash',
   },
+  paymentDate: {
+  type: Date,
+  required: true,
+  default: Date.now,
+},
   email: String,
   description: String,
   transactionId: String,
