@@ -2,20 +2,45 @@ import Payment from "../models/Payment.js";
 import User from "../models/User.js";
 
 // ➕ Add a new payment
-export const addPayment = async (req, res, next) => {
+export const addPayment = async (req, res) => {
   try {
-    const { user, amount, email, description } = req.body;
-    if (!user || !email || typeof amount !== "number" || amount <= 0) {
-      return res.status(400).json({ message: "Invalid payment data" });
+    const {
+      user,
+      amount,
+      email,
+      description,
+      method,
+      paymentDate,
+    } = req.body;
+
+    if (!user || !email || !amount || Number(amount) <= 0) {
+      return res.status(400).json({
+        message: "Please provide valid payment details",
+      });
     }
-    const payment = new Payment({ user, amount, email, description });
+
+    const payment = new Payment({
+      user,
+      amount: Number(amount),
+      email,
+      description,
+      method,
+      paymentDate: paymentDate
+        ? new Date(`${paymentDate}T00:00:00`)
+        : new Date(),
+    });
+
     await payment.save();
+
     res.status(201).json({
-      message: "Payment recorded successfully",
+      message: "Payment added successfully",
       payment,
     });
-  } catch (err) {
-    next(err);
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
