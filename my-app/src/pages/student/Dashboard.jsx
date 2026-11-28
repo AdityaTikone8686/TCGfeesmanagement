@@ -561,17 +561,26 @@ const selectedMonth = selectedFeeMonth
 
 const monthlyFee = Number(assignedFeePlan?.amount || 0)
 
+// Calculate total payments for the selected month
 const totalPaid = payments
   .filter(payment => {
+    const paymentDate = new Date(
+      payment.paymentDate || payment.createdAt
+    )
+
     const paymentMonth = payment.feeMonth ||
-      new Date(payment.createdAt).toISOString().slice(0, 7)
+      `${paymentDate.getFullYear()}-${String(
+        paymentDate.getMonth() + 1
+      ).padStart(2, '0')}`
 
     return paymentMonth === selectedMonth
   })
   .reduce((total, payment) => total + Number(payment.amount || 0), 0)
 
+// Calculate remaining fees
 const remainingFees = Math.max(0, monthlyFee - totalPaid)
 
+// Payment status
 const feeStatus =
   monthlyFee === 0 ? 'No Fee Plan' :
   remainingFees === 0 ? 'Paid' :
