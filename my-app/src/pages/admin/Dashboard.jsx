@@ -372,6 +372,9 @@ const [registrationError, setRegistrationError] = useState('')
   const [passwordError, setPasswordError] = useState('')
   const [passwordSuccess, setPasswordSuccess] = useState('')
   const [updatingPassword, setUpdatingPassword] = useState(false)
+  const [paymentDate, setPaymentDate] = useState(
+  new Date().toLocaleDateString('en-CA')
+)
 
   useEffect(() => {
     if (user) fetchDashboardData()
@@ -1520,6 +1523,17 @@ const handleConvertRegistration = async () => {
             <Field label="Amount" htmlFor="paymentAmount">
               <input id="paymentAmount" type="number" className="td-input" value={paymentAmount} onChange={e => setPaymentAmount(e.target.value)} required />
             </Field>
+            {/* NEW: Payment Date */}
+  <Field label="Payment Date" htmlFor="paymentDate">
+    <input
+      id="paymentDate"
+      type="date"
+      className="td-input"
+      value={paymentDate}
+      onChange={e => setPaymentDate(e.target.value)}
+      required
+    />
+  </Field>
             <Field label="Payment Method" htmlFor="paymentMethod">
               <select id="paymentMethod" className="td-input" value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} required>
                 <option value="cash">Cash</option>
