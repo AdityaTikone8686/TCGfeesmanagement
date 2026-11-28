@@ -514,6 +514,32 @@ const StudentDashboard = () => {
     setStatusLoading(false)
   }
 
+  const activeSubscription = subscriptions.find(
+  sub => sub.status === 'active'
+)
+
+const assignedFeePlan = activeSubscription?.plan
+
+const selectedMonth = selectedFeeMonth
+
+const monthlyFee = Number(assignedFeePlan?.amount || 0)
+
+const totalPaid = payments
+  .filter(payment => {
+    const paymentMonth = payment.feeMonth ||
+      new Date(payment.createdAt).toISOString().slice(0, 7)
+
+    return paymentMonth === selectedMonth
+  })
+  .reduce((total, payment) => total + Number(payment.amount || 0), 0)
+
+const remainingFees = Math.max(0, monthlyFee - totalPaid)
+
+const feeStatus =
+  monthlyFee === 0 ? 'No Fee Plan' :
+  remainingFees === 0 ? 'Paid' :
+  totalPaid > 0 ? 'Partially Paid' : 'Unpaid'
+
   if (loading) {
     return (
       <div className="tcgd-gate">
@@ -704,6 +730,74 @@ const StudentDashboard = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Remaining Fees */}
+<div className="tcgd-card c-lime">
+  <div className="tcgd-card-head">
+    <span className="tcgd-ico">
+      <DollarSign size={17} />
+    </span>
+    <h3>Fee Summary</h3>
+  </div>
+
+  <div className="tcgd-card-body">
+
+    <div className="tcgd-field">
+      <label className="tcgd-label">Select Month</label>
+      <input
+        type="month"
+        className="tcgd-input"
+        value={selectedFeeMonth}
+        onChange={e => setSelectedFeeMonth(e.target.value)}
+      />
+    </div>
+
+    <div className="tcgd-grid3">
+
+      <div className="tcgd-item">
+        <p className="tcgd-meta">Fee Plan Amount</p>
+        <h4>{formatCurrency(monthlyFee)}</h4>
+      </div>
+
+      <div className="tcgd-item i-active">
+        <p className="tcgd-meta">Total Paid</p>
+        <h4>{formatCurrency(totalPaid)}</h4>
+      </div>
+
+      <div className="tcgd-item i-expired">
+        <p className="tcgd-meta">Remaining Fees</p>
+        <h4>{formatCurrency(remainingFees)}</h4>
+      </div>
+
+    </div>
+
+    <div className="tcgd-item">
+      <div className="tcgd-item-top">
+        <div>
+          <p className="tcgd-meta">Payment Status</p>
+          <h4>{feeStatus}</h4>
+        </div>
+
+        <span className={`tcgd-badge ${
+          feeStatus === 'Paid'
+            ? 'b-approved'
+            : feeStatus === 'Partially Paid'
+              ? 'b-pending'
+              : 'b-rejected'
+        }`}>
+          {feeStatus}
+        </span>
+      </div>
+    </div>
+
+    {!assignedFeePlan && (
+      <p className="tcgd-hint">
+        No active fee plan assigned. Please contact the admin.
+      </p>
+    )}
+
+  </div>
+</div>
 
               {/* Current Subscription Status */}
               <div className="tcgd-card c-lime">
