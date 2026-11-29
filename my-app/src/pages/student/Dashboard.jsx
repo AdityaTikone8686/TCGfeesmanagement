@@ -518,6 +518,12 @@ const StudentDashboard = () => {
     setStatusLoading(false)
   }
 
+// Get the currently active subscription
+const activeSubscription = subscriptions.find(
+  sub => sub.status?.toLowerCase() === 'active'
+)
+
+// Get the assigned fee plan
 const assignedFeePlan = activeSubscription?.plan
 
 const selectedMonth = selectedFeeMonth
