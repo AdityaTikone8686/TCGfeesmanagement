@@ -393,7 +393,7 @@ export default function LandingPage() {
                   </ul>
                   <div className="tcg-pfoot">
                     <div>
-                      <span className="tcg-price">₹2,000/month</span>
+                      <span className="tcg-price">₹2,500/month</span>
                       <span className="small">Basic Training</span>
                     </div>
                     <button type="button" className="tcg-btn primary sm">
