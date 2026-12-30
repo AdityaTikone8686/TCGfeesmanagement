@@ -200,7 +200,7 @@ const MediaManagement = ({ token }) => {
       setTitle("");
       setDescription("");
       setFile(null);
-      setCategory("general");
+      
 
       e.target.reset();
 
