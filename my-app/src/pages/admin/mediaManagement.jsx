@@ -149,7 +149,8 @@ const MediaManagement = ({ token }) => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [file, setFile] = useState(null);
-
+  const [category, setCategory] = useState("general");
+  
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -188,6 +189,7 @@ const MediaManagement = ({ token }) => {
       const formData = new FormData();
 
       formData.append("title", title);
+      formData.append("category", category);
       formData.append("description", description);
       formData.append("file", file);
 
@@ -198,6 +200,7 @@ const MediaManagement = ({ token }) => {
       setTitle("");
       setDescription("");
       setFile(null);
+      setCategory("general");
 
       e.target.reset();
 
@@ -297,6 +300,20 @@ const MediaManagement = ({ token }) => {
             </div>
             <h3>Upload New Media</h3>
           </div>
+
+          <div className="tcg-group">
+          <label className="tcg-label" htmlFor="media-section">Section</label>
+          <select
+            id="media-section"
+            className="tcg-field"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option value="general">General gallery</option>
+            <option value="girls">Girls’ Cricket</option>
+          </select>
+        </div>
+          
 
           <div className="tcg-group">
             <label className="tcg-label" htmlFor="media-title">
