@@ -14,8 +14,9 @@ export const uploadMedia = async (req, res, next) => {
       });
     }
 
-    const { title, description } = req.body;
+    const { title, description, category } = req.body;
     const mediaTitle = title?.trim() || "";
+    const mediaCategory = category === "girls" ? "girls" : "general";
     const mediaDescription = description?.trim() || "";
 
     const mediaType = req.file.mimetype.startsWith("image/")
@@ -41,6 +42,8 @@ export const uploadMedia = async (req, res, next) => {
           title: mediaTitle,
           description: mediaDescription,
           mediaType,
+          category: mediaCategory,
+          mediaType,
           mimeType: req.file.mimetype,
           uploadedBy: req.user.id,
         },
@@ -62,6 +65,7 @@ export const uploadMedia = async (req, res, next) => {
           title: mediaTitle,
           description: mediaDescription,
           mediaType,
+          category: mediaCategory,
           filename: req.file.originalname,
         },
       });
@@ -105,6 +109,7 @@ export const getAllMedia = async (req, res, next) => {
       title: file.metadata?.title || file.filename,
       description: file.metadata?.description || "",
       mediaType: file.metadata?.mediaType,
+      category: file.metadata?.category || "general",
       mimeType: file.metadata?.mimeType,
       filename: file.filename,
       size: file.length,
