@@ -86,6 +86,12 @@ const styles = `
 
 .tcgg-none { margin-top: 20px; text-align: center; padding: 26px; border: 3px dashed rgba(42,10,63,.35); border-radius: 22px; background: rgba(255,255,255,.55); font-weight: 700; color: rgba(42,10,63,.65); }
 
+/* Girls' section */
+.tcgg-girls { margin-top: 56px; padding: 28px 20px 34px; border: 3px solid var(--plum); border-radius: 30px; background: var(--plum); box-shadow: 8px 8px 0 var(--lime); }
+.tcgg-girls h2 { margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(1.8rem, 5vw, 2.6rem); color: var(--pink); }
+.tcgg .tcgg-girls-sub { margin: 6px 0 24px; color: #fff; }
+.tcgg-girls .tcgg-none { background: #fff; }
+
 /* Lightbox */
 .tcgg-lb { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; font-family: 'DM Sans', system-ui, sans-serif; background: rgba(42,10,63,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: tcgg-fade .25s both; }
 .tcgg-lb-content { display: flex; flex-direction: column; align-items: center; max-width: 100%; max-height: 100%; animation: tcgg-zoom .3s both; }
@@ -130,282 +136,249 @@ const styles = `
 
 // Existing photos — preserved
 const staticMediaItems = [
-{ id: "static-1", type: "image", src: "/tcg_ground.jpeg", alt: "Tikone Cricket Academy Ground" },
-{ id: "static-2", type: "image", src: "/tcg_pr1.jpg", alt: "Training Session" },
-{ id: "static-3", type: "image", src: "/tcg_pr2.jpg", alt: "Match Day" },
-{ id: "static-4", type: "image", src: "/tcg_pr4.jpg", alt: "Match Pr Day" },
-{ id: "static-5", type: "image", src: "/U-14 TEAM PHOTO.jpg", alt: "U-14 Team" },
-{ id: "static-6", type: "image", src: "/TCG U-13 MATCH.jpg", alt: "U-13 Match" },
-{ id: "static-7", type: "image", src: "/21 DEC 25 MATCH PHOTO.jpeg", alt: "Match Photo" },
+  { id: "static-1", type: "image", src: "/tcg_ground.jpeg", alt: "Tikone Cricket Academy Ground" },
+  { id: "static-2", type: "image", src: "/tcg_pr1.jpg", alt: "Training Session" },
+  { id: "static-3", type: "image", src: "/tcg_pr2.jpg", alt: "Match Day" },
+  { id: "static-4", type: "image", src: "/tcg_pr4.jpg", alt: "Match Pr Day" },
+  { id: "static-5", type: "image", src: "/U-14 TEAM PHOTO.jpg", alt: "U-14 Team" },
+  { id: "static-6", type: "image", src: "/TCG U-13 MATCH.jpg", alt: "U-13 Match" },
+  { id: "static-7", type: "image", src: "/21 DEC 25 MATCH PHOTO.jpeg", alt: "Match Photo" },
 ];
 
+// Girls' photos from the public folder go here
+const girlsStaticItems = [
+  // { id: "girls-1", type: "image", src: "/tcg_girls1.jpg", alt: "Girls Training Session", category: "girls" },
+];
+
+const isGirlsMedia = (item) =>
+  item.category === "girls" ||
+  /\bgirls?\b/i.test(`${item.title || ""} ${item.description || ""} ${item.alt || ""}`);
+
 const MediaPage = () => {
-const [uploadedMedia, setUploadedMedia] = useState([]);
-const [loading, setLoading] = useState(true);
-const [error, setError] = useState("");
-const [selectedImage, setSelectedImage] = useState(null);
+  const [uploadedMedia, setUploadedMedia] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [selectedImage, setSelectedImage] = useState(null);
 
-// Fetch images and videos uploaded from Admin Dashboard
-useEffect(() => {
-const fetchMedia = async () => {
-try {
-setLoading(true);
-setError("");
+  // Fetch images and videos uploaded from Admin Dashboard
+  useEffect(() => {
+    const fetchMedia = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-    const data = await mediaAPI.getAll();
+        const data = await mediaAPI.getAll();
 
-    const formattedMedia = data.map((item) => ({
-      id: item.id,
-      type: item.mediaType,
-      src: `${BACKEND_URL}${item.url}`,
-      alt: item.title || "Tikone Cricket Gurukul Media",
-      title: item.title || "",
-      description: item.description || "",
-      uploadDate: item.uploadDate,
-    }));
+        const formattedMedia = data.map((item) => ({
+          id: item.id,
+          type: item.mediaType,
+          src: `${BACKEND_URL}${item.url}`,
+          alt: item.title || "Tikone Cricket Gurukul Media",
+          title: item.title || "",
+          description: item.description || "",
+          uploadDate: item.uploadDate,
+          category: item.category,
+        }));
 
-    setUploadedMedia(formattedMedia);
-  } catch (err) {
-    console.error("Error loading media:", err);
-    setError("Unable to load newly uploaded media. Please try again later.");
-  } finally {
-    setLoading(false);
-  }
-};
+        setUploadedMedia(formattedMedia);
+      } catch (err) {
+        console.error("Error loading media:", err);
+        setError("Unable to load newly uploaded media. Please try again later.");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-fetchMedia();
+    fetchMedia();
+  }, []);
 
-}, []);
+  // Combine existing photos and newly uploaded media
+  const combined = [...staticMediaItems, ...girlsStaticItems, ...uploadedMedia];
+  const girlsMedia = combined.filter(isGirlsMedia);
+  const otherMedia = combined.filter((item) => !isGirlsMedia(item));
+  const allMedia = [...otherMedia, ...girlsMedia]; // same order as on screen
 
-// Combine existing photos and newly uploaded media
-const allMedia = [...staticMediaItems, ...uploadedMedia];
+  // Only images are displayed in the image lightbox
+  const images = allMedia.filter((item) => item.type === "image");
 
-// Only images are displayed in the image lightbox
-const images = allMedia.filter((item) => item.type === "image");
+  const openImage = (item) => {
+    const index = images.findIndex((image) => image.id === item.id);
+    setSelectedImage(index);
+  };
 
-const openImage = (item) => {
-const index = images.findIndex((image) => image.id === item.id);
-setSelectedImage(index);
-};
+  const closeImage = () => setSelectedImage(null);
 
-const closeImage = () => setSelectedImage(null);
+  const showPrevious = (e) => {
+    e?.stopPropagation();
+    setSelectedImage((current) =>
+      current === 0 ? images.length - 1 : current - 1
+    );
+  };
 
-const showPrevious = (e) => {
-e?.stopPropagation();
-setSelectedImage((current) =>
-current === 0 ? images.length - 1 : current - 1
-);
-};
+  const showNext = (e) => {
+    e?.stopPropagation();
+    setSelectedImage((current) =>
+      current === images.length - 1 ? 0 : current + 1
+    );
+  };
 
-const showNext = (e) => {
-e?.stopPropagation();
-setSelectedImage((current) =>
-current === images.length - 1 ? 0 : current + 1
-);
-};
+  // Keyboard navigation
+  useEffect(() => {
+    if (selectedImage === null) return;
 
-// Keyboard navigation
-useEffect(() => {
-if (selectedImage === null) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") closeImage();
+      if (e.key === "ArrowLeft") showPrevious();
+      if (e.key === "ArrowRight") showNext();
+    };
 
-const handleKeyDown = (e) => {
-  if (e.key === "Escape") closeImage();
-  if (e.key === "ArrowLeft") showPrevious();
-  if (e.key === "ArrowRight") showNext();
-};
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
 
-document.addEventListener("keydown", handleKeyDown);
-document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [selectedImage, images.length]);
 
-return () => {
-  document.removeEventListener("keydown", handleKeyDown);
-  document.body.style.overflow = "";
-};
-
-}, [selectedImage, images.length]);
-
-return (
-<Layout>
-<style>{styles}</style>
-
-  <section className="tcgg">
-    <span className="tcgg-blob" style={{ width: 340, height: 340, top: -90, left: "-6%", background: "#FFA8E0" }} />
-    <span className="tcgg-blob" style={{ width: 300, height: 300, bottom: -80, right: "-4%", background: "#C6FF3D", opacity: 0.3, animationDelay: "3s" }} />
-    <span className="tcgg-ball" style={{ width: 26, height: 26, top: "7%", right: "10%" }} />
-    <span className="tcgg-ball" style={{ width: 16, height: 16, top: "42%", left: "4%", animationDelay: "1.2s" }} />
-    <span className="tcgg-ball" style={{ width: 20, height: 20, bottom: "9%", right: "14%", animationDelay: "2s" }} />
-
-    <div className="tcgg-wrap">
-
-      {/* Heading */}
-      <div className="tcgg-hero">
-        <span className="tcgg-chip"><Camera size={14} /> Gallery</span>
-        <h1 className="tcgg-title">
-          Photos & Media
-        </h1>
-
-        <p className="tcgg-sub">
-          Explore our gallery of images and videos from Tikone Cricket Gurukul.
-          Relive our training sessions, matches and special moments.
-        </p>
-        <div className="tcgg-bar" />
-      </div>
-
-      {/* Loading */}
-      {loading && (
-        <div className="tcgg-loading">
-          <Loader2 size={22} />
-          <span>Loading gallery...</span>
+  const renderCard = (item, idx) => (
+    <div
+      key={item.id}
+      className="tcgg-card"
+      style={{ animationDelay: `${Math.min(idx * 70, 500) + 150}ms` }}
+    >
+      <span className="tcgg-num">{String(idx + 1).padStart(2, "0")}</span>
+      <span className="tcgg-sheen" />
+      {item.type === "image" ? (
+        <div className="tcgg-media is-zoom" onClick={() => openImage(item)}>
+          <img src={item.src} alt={item.alt} loading="lazy" />
+          <div className="tcgg-over">
+            <span><ZoomIn size={18} /> View Image</span>
+          </div>
+        </div>
+      ) : (
+        <div className="tcgg-media">
+          <video src={item.src} controls preload="metadata">
+            Your browser does not support video playback.
+          </video>
         </div>
       )}
 
-      {/* API error */}
-      {error && (
-        <div className="tcgg-error">
-          {error}
+      {(item.title || item.description) && (
+        <div className="tcgg-info">
+          {item.title && <h3>{item.title}</h3>}
+          {item.description && <p>{item.description}</p>}
         </div>
       )}
+    </div>
+  );
 
-      {/* Media count */}
-      <div className="tcgg-count">
-        <ImageIcon size={20} />
-        <span>{allMedia.length} photos and videos</span>
-      </div>
+  return (
+    <Layout>
+      <style>{styles}</style>
 
-      {/* Gallery */}
-      <div className="tcgg-grid">
+      <section className="tcgg">
+        <span className="tcgg-blob" style={{ width: 340, height: 340, top: -90, left: "-6%", background: "#FFA8E0" }} />
+        <span className="tcgg-blob" style={{ width: 300, height: 300, bottom: -80, right: "-4%", background: "#C6FF3D", opacity: 0.3, animationDelay: "3s" }} />
+        <span className="tcgg-ball" style={{ width: 26, height: 26, top: "7%", right: "10%" }} />
+        <span className="tcgg-ball" style={{ width: 16, height: 16, top: "42%", left: "4%", animationDelay: "1.2s" }} />
+        <span className="tcgg-ball" style={{ width: 20, height: 20, bottom: "9%", right: "14%", animationDelay: "2s" }} />
 
-        {allMedia.map((item, idx) => (
-          <div
-            key={item.id}
-            className="tcgg-card"
-            style={{ animationDelay: `${Math.min(idx * 70, 500) + 150}ms` }}
-          >
-            <span className="tcgg-num">{String(idx + 1).padStart(2, "0")}</span>
-            <span className="tcgg-sheen" />
-            {item.type === "image" ? (
-              <div
-                className="tcgg-media is-zoom"
-                onClick={() => openImage(item)}
-              >
-                <img
-                  src={item.src}
-                  alt={item.alt}
-                  loading="lazy"
-                />
+        <div className="tcgg-wrap">
+          {/* Heading */}
+          <div className="tcgg-hero">
+            <span className="tcgg-chip"><Camera size={14} /> Gallery</span>
+            <h1 className="tcgg-title">Photos & Media</h1>
+            <p className="tcgg-sub">
+              Explore our gallery of images and videos from Tikone Cricket Gurukul.
+              Relive our training sessions, matches and special moments.
+            </p>
+            <div className="tcgg-bar" />
+          </div>
 
-                <div className="tcgg-over">
-                  <span><ZoomIn size={18} /> View Image</span>
-                </div>
-              </div>
+          {/* Loading */}
+          {loading && (
+            <div className="tcgg-loading">
+              <Loader2 size={22} />
+              <span>Loading gallery...</span>
+            </div>
+          )}
+
+          {/* API error */}
+          {error && <div className="tcgg-error">{error}</div>}
+
+          {/* Media count */}
+          <div className="tcgg-count">
+            <ImageIcon size={20} />
+            <span>{allMedia.length} photos and videos</span>
+          </div>
+
+          {/* Gallery */}
+          <div className="tcgg-grid">{otherMedia.map(renderCard)}</div>
+
+          {!loading && allMedia.length === 0 && (
+            <p className="tcgg-none">No media available yet.</p>
+          )}
+
+          {/* Girls' section */}
+          <div className="tcgg-girls">
+            <h2>Girls’ Cricket</h2>
+            <p className="tcgg-girls-sub">Our girls in training and on match day.</p>
+            {girlsMedia.length > 0 ? (
+              <div className="tcgg-grid">{girlsMedia.map(renderCard)}</div>
             ) : (
-              <div className="tcgg-media">
-                <video
-                  src={item.src}
-                  controls
-                  preload="metadata"
-                >
-                  Your browser does not support video playback.
-                </video>
-              </div>
-            )}
-
-            {(item.title || item.description) && (
-              <div className="tcgg-info">
-                {item.title && (
-                  <h3>
-                    {item.title}
-                  </h3>
-                )}
-
-                {item.description && (
-                  <p>
-                    {item.description}
-                  </p>
-                )}
-              </div>
+              !loading && <p className="tcgg-none">Girls’ photos are coming soon.</p>
             )}
           </div>
-        ))}
-
-      </div>
-
-      {!loading && allMedia.length === 0 && (
-        <p className="tcgg-none">
-          No media available yet.
-        </p>
-      )}
-
-    </div>
-  </section>
-
-  {/* Full-screen Image Preview */}
-  {selectedImage !== null && images[selectedImage] && (
-    <div
-      className="tcgg-lb"
-      onClick={closeImage}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Image preview"
-    >
-      {/* Close button */}
-      <button
-        onClick={closeImage}
-        className="tcgg-lb-btn tcgg-lb-x"
-        aria-label="Close image preview"
-      >
-        <X size={26} />
-      </button>
-
-      {/* Previous */}
-      {images.length > 1 && (
-        <button
-          onClick={showPrevious}
-          className="tcgg-lb-btn tcgg-lb-prev"
-          aria-label="Previous image"
-        >
-          <ChevronLeft size={30} />
-        </button>
-      )}
-
-      {/* Image */}
-      <div
-        className="tcgg-lb-content"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <img
-          key={images[selectedImage].id}
-          src={images[selectedImage].src}
-          alt={images[selectedImage].alt}
-        />
-
-        <div className="tcgg-lb-cap">
-          <p>
-            {images[selectedImage].title || images[selectedImage].alt}
-          </p>
-
-          <span className="tcgg-lb-count">
-            {selectedImage + 1} / {images.length}
-          </span>
         </div>
-      </div>
+      </section>
 
-      {/* Next */}
-      {images.length > 1 && (
-        <button
-          onClick={showNext}
-          className="tcgg-lb-btn tcgg-lb-next"
-          aria-label="Next image"
+      {/* Full-screen Image Preview */}
+      {selectedImage !== null && images[selectedImage] && (
+        <div
+          className="tcgg-lb"
+          onClick={closeImage}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image preview"
         >
-          <ChevronRight size={30} />
-        </button>
+          {/* Close button */}
+          <button onClick={closeImage} className="tcgg-lb-btn tcgg-lb-x" aria-label="Close image preview">
+            <X size={26} />
+          </button>
+
+          {/* Previous */}
+          {images.length > 1 && (
+            <button onClick={showPrevious} className="tcgg-lb-btn tcgg-lb-prev" aria-label="Previous image">
+              <ChevronLeft size={30} />
+            </button>
+          )}
+
+          {/* Image */}
+          <div className="tcgg-lb-content" onClick={(e) => e.stopPropagation()}>
+            <img
+              key={images[selectedImage].id}
+              src={images[selectedImage].src}
+              alt={images[selectedImage].alt}
+            />
+            <div className="tcgg-lb-cap">
+              <p>{images[selectedImage].title || images[selectedImage].alt}</p>
+              <span className="tcgg-lb-count">
+                {selectedImage + 1} / {images.length}
+              </span>
+            </div>
+          </div>
+
+          {/* Next */}
+          {images.length > 1 && (
+            <button onClick={showNext} className="tcgg-lb-btn tcgg-lb-next" aria-label="Next image">
+              <ChevronRight size={30} />
+            </button>
+          )}
+        </div>
       )}
-    </div>
-  )}
-
-</Layout>
-
-);
+    </Layout>
+  );
 };
 
 export default MediaPage;
